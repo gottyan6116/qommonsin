@@ -39,6 +39,7 @@ import {
 import { people, me, packages, initialState } from "@/lib/data";
 import {
   createPost,
+  deleteOwnPost,
   searchPosts,
   restoreState,
   type State,
@@ -130,6 +131,10 @@ export default function AppShell() {
       );
   };
   const actions: FeedActions = {
+    remove: (id) => {
+      setState((s) => deleteOwnPost(s, id));
+      notify("投稿を削除しました");
+    },
     profile: (id) => navigate("profile/" + id),
     openPackage: (id) => navigate("package/" + id),
     toggle,

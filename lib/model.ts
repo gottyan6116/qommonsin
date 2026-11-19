@@ -30,6 +30,20 @@ export type State = {
   comments: Record<string, Comment[]>;
   reposted: string[];
 };
+export function deleteOwnPost(state: State, id: string): State {
+  if (!state.posts.some((post) => post.id === id && post.authorId === "me"))
+    return state;
+  const comments = { ...state.comments };
+  delete comments[id];
+  return {
+    ...state,
+    posts: state.posts.filter((post) => post.id !== id),
+    liked: state.liked.filter((postId) => postId !== id),
+    saved: state.saved.filter((postId) => postId !== id),
+    reposted: state.reposted.filter((postId) => postId !== id),
+    comments,
+  };
+}
 export function createPost(
   body: string,
   image?: string,

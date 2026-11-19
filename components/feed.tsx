@@ -19,11 +19,13 @@ import {
   Flag,
   Sparkles,
   Users,
+  Trash2,
 } from "lucide-react";
 import { people, me, packages } from "@/lib/data";
 import type { Post, State } from "@/lib/model";
-import { Avatar, Empty, PackageIcon } from "./ui";
+import { Avatar, Dialog, Empty, PackageIcon } from "./ui";
 export type FeedActions = {
+  remove: (id: string) => void;
   profile: (id: string) => void;
   openPackage: (id: string) => void;
   toggle: (
@@ -158,6 +160,7 @@ export function PostCard({
   const [commentsOpen, setCommentsOpen] = useState(post.id === "p1");
   const [text, setText] = useState("");
   const [menu, setMenu] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [repostMenu, setRepostMenu] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const comments = [...post.comments, ...(state.comments[post.id] || [])];
@@ -238,6 +241,18 @@ export function PostCard({
                 onClick={() => setMenu(false)}
               />
               <div className="dropdown">
+                {post.authorId === "me" && (
+                  <button
+                    className="delete-post-action"
+                    onClick={() => {
+                      setMenu(false);
+                      setDeleteConfirm(true);
+                    }}
+                  >
+                    <Trash2 size={16} />
+                    投稿を削除
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     actions.toggle("saved", post.id);
@@ -271,6 +286,32 @@ export function PostCard({
         </div>
       </div>
       <div className="post-content">
+        {deleteConfirm && post.authorId === "me" && (
+          <Dialog
+            title="この投稿を削除しますか？"
+            onClose={() => setDeleteConfirm(false)}
+          >
+            <div className="modal-content">
+              <p>
+                投稿と、この投稿に付いたコメントを削除します。この操作は取り消せません。
+              </p>
+              <div className="delete-post-buttons">
+                <button
+                  className="button"
+                  onClick={() => setDeleteConfirm(false)}
+                >
+                  キャンセル
+                </button>
+                <button
+                  className="button primary"
+                  onClick={() => actions.remove(post.id)}
+                >
+                  削除する
+                </button>
+              </div>
+            </div>
+          </Dialog>
+        )}
         <span
           className={
             "post-tag " +

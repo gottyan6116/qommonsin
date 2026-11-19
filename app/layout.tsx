@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./polimill-theme.css";
 export const metadata: Metadata = {
   title: "Qommons IN | 行政の知恵を、つなぐ。",
   description:
